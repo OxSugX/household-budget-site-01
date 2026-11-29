@@ -129,7 +129,10 @@ function generate(outDir: string): { path: string; bytes: number } {
 
 function serve(outDir: string, port: number): void {
   const server = createServer((req, res) => {
-    const url = req.url === '/' || req.url === '/index.html' ? '/index.html' : null;
+    // Ignore any query string (?...) so a link like /?ref=makefun still
+    // serves the page instead of a 404.
+    const pathname = (req.url || '/').split('?')[0];
+    const url = pathname === '/' || pathname === '/index.html' ? '/index.html' : null;
     if (req.method !== 'GET' || url === null) {
       res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
       res.end('not found\n');
